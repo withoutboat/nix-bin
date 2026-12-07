@@ -63,7 +63,7 @@ func TestRunClonesAndUpdatesRepositories(t *testing.T) {
 func TestRunReturnsErrorWhenRepositorySyncFails(t *testing.T) {
 	home := t.TempDir()
 	cfg := &config.Config{Projects: []config.Project{{
-		Name: "nix",
+		Name:  "nix",
 		Repos: []config.RepoEntry{{Name: "missing", URL: filepath.Join(t.TempDir(), "does-not-exist.git")}},
 	}}}
 	err := New(Options{HomeDir: home, ContinueErrors: false}, cfg).Run()
