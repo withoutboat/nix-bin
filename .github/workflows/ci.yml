@@ -60,7 +60,7 @@ jobs:
       - name: Check formatting
         working-directory: go
         run: |
-          files="$(gofmt -l .)"
+          files="$(find . -type f -name '*.go' -not -path './vendor/*' -print0 | xargs -0 gofmt -l)"
           if [ -n "$files" ]; then
             echo "Go files need formatting:"
             echo "$files"
