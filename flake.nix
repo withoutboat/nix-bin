@@ -12,11 +12,20 @@
     in
     {
       packages = forAllSystems ({ pkgs }: rec {
-        scripts = pkgs.writeShellApplication {
-          name = "nix-build-local";
-          runtimeInputs = [ pkgs.nix ];
-          text = builtins.readFile ./scripts/nix-build-local.sh;
-        };
+        scripts =
+          let
+            scriptFiles = builtins.attrNames (pkgs.lib.filterAttrs
+              (name: type: type == "regular" && pkgs.lib.hasSuffix ".sh" name)
+              (builtins.readDir ./scripts));
+          in
+          pkgs.symlinkJoin {
+            name = "nix-bin-scripts";
+            paths = map (file: pkgs.writeShellApplication {
+              name = pkgs.lib.removeSuffix ".sh" file;
+              runtimeInputs = [ pkgs.nix ];
+              text = builtins.readFile (./scripts + "/${file}");
+            }) scriptFiles;
+          };
 
         vial-daemon = pkgs.rustPlatform.buildRustPackage {
           pname = "vial-daemon";
