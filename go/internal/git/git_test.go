@@ -1,7 +1,8 @@
 package git
 
 import (
-	"os"\n\t"os/exec"
+	"os"
+	"os/exec"
 	"path/filepath"
 	"reflect"
 	"testing"
