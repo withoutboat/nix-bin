@@ -13,9 +13,11 @@
     {
       packages = forAllSystems ({ pkgs }:
         let
-          scripts = pkgs.callPackage ./modules/scripts.nix { };
           go = pkgs.callPackage ./modules/go.nix { };
           rust = pkgs.callPackage ./modules/rust.nix { };
+          scripts = pkgs.callPackage ./modules/scripts.nix {
+            inherit (go) projector;
+          };
         in
         {
           inherit scripts;
