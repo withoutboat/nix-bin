@@ -1,9 +1,7 @@
 {
   description = "Custom CLI utilities and daemons for NixOS";
 
-  inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
-  };
+  inputs.nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
 
   outputs = { self, nixpkgs }:
     let
@@ -14,16 +12,17 @@
     in
     {
       packages = forAllSystems ({ pkgs }: rec {
+        scripts = pkgs.writeShellApplication {
+          name = "nix-build-local";
+          runtimeInputs = [ pkgs.nix ];
+          text = builtins.readFile ./scripts/nix-build-local.sh;
+        };
+
         vial-daemon = pkgs.rustPlatform.buildRustPackage {
           pname = "vial-daemon";
           version = "0.1.0";
-
           src = ./rust;
-
-          cargoLock = {
-            lockFile = ./rust/Cargo.lock;
-          };
-
+          cargoLock.lockFile = ./rust/Cargo.lock;
           meta = with pkgs.lib; {
             description = "Lightweight background daemon for tracking active keyboard layer on W-Corne DH747";
             homepage = "https://github.com/withoutboat/nix-bin";
@@ -37,13 +36,9 @@
         projector = pkgs.buildGoModule {
           pname = "projector";
           version = "0.1.0";
-
           src = ./go;
-
           vendorHash = null;
-
           subPackages = [ "cmd/projector" ];
-
           meta = with pkgs.lib; {
             description = "CLI tool to synchronize git repositories based on a projects YAML configuration";
             homepage = "https://github.com/withoutboat/nix-bin";
@@ -59,14 +54,7 @@
 
       devShells = forAllSystems ({ pkgs }: {
         default = pkgs.mkShell {
-          packages = with pkgs; [
-            cargo
-            rustc
-            clippy
-            rustfmt
-            go
-            gopls
-          ];
+          packages = with pkgs; [ cargo rustc clippy rustfmt go gopls ];
         };
       });
     };
