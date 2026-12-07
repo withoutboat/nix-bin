@@ -29,7 +29,7 @@ func TestRunClonesAndUpdatesRepositories(t *testing.T) {
 	runGit(t, seed, "push", "-u", "origin", "main")
 
 	cfg := &config.Config{Projects: []config.Project{{
-		Name: "nix",
+		Name:  "nix",
 		Repos: []config.RepoEntry{{Name: "nix-core", URL: remote}},
 	}}}
 	opts := Options{HomeDir: home, ContinueErrors: false}
